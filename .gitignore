@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+*.log
+
+# AI-assistant planning/reference docs — internal, not part of the public repo
+CLAUDE.md
+docs/

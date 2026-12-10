@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Tokens from docs/style-guide.md — extracted from the Figma file. */
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-work-sans: "Work Sans", system-ui, sans-serif;
+  /* System font, not a web font — matches the one-off Arial Bold label found
+     in the original Figma extraction (sidebar "New Employee" button). No
+     Google Fonts load needed, Arial ships with the OS (Helvetica/Arimo as
+     close substitutes elsewhere). */
+  --font-arial: Arial, Helvetica, "Arimo", sans-serif;
+
+  --color-sidebar-bg: #17291c;
+  --color-sidebar-card-bg: #28412f;
+  --color-primary: #a5df4c;
+  --color-primary-text-on: #1a2e10;
+  --color-surface-tint: #f6f7f5;
+  --color-surface-tint-2: #f4f5f2;
+  --color-surface-tint-3: #f0f1ee;
+  --color-border: #eaedea;
+  --color-border-subtle: #f2f4f1;
+  --color-text: #1a1d1a;
+  --color-text-muted: #6b7280;
+  --color-text-muted-2: #9aa19a;
+  --color-sidebar-text-inactive: #b6c2b6;
+  --color-sidebar-text-faint: #6e7d6e;
+
+  --color-success: #6ba81e;
+  --color-success-alt: #2fa678;
+  --color-status-review-bg: #e5ecfb;
+  --color-status-review-text: #4b72d4;
+
+  --color-chip-green: #e8f5d5;
+  --color-chip-blue: #e5ecfb;
+  --color-chip-purple: #ede7fb;
+  --color-chip-yellow: #fbf0d8;
+  --color-chip-teal: #dcf3ea;
+  /* Approximated, not Figma-extracted — see docs/style-guide.md note. */
+  --color-chip-purple-text: #7c5cd1;
+  --color-chip-yellow-text: #c98a1a;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* Native <option> rows ignore Tailwind utility classes (they're rendered by
+   the OS, not the page), so the Employees filter dropdowns need this instead
+   — otherwise Chrome packs every option edge-to-edge with no breathing room. */
+option {
+  padding: 0.5rem 0.75rem;
+}
