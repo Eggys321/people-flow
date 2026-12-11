@@ -105,26 +105,90 @@ export interface Employee {
   userId?: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string; // work email
+  personalEmail?: string;
+  phone?: string;
+  photoUrl?: string;
   departmentId: string;
+  managerId?: string; // another Employee's id
   title: string;
   workArrangement: WorkArrangement;
   // Unset while status is 'invited' — they haven't actually started yet.
   startDate?: string; // ISO date
   status: EmployeeStatus;
+  // Kept private to HR admins per the Add/Edit employee form — never shown on
+  // the general directory/profile overview to other employees.
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  emergencyContactRelationship?: string;
+  homeAddress?: string;
 }
 
-export type LeaveType = 'annual' | 'sick' | 'unpaid';
+export type LeaveType = 'annual' | 'sick' | 'compassionate' | 'unpaid';
 export type LeaveStatus = 'pending' | 'approved' | 'rejected';
 
 export interface LeaveRequest {
   id: string;
+  organizationId: string;
   employeeId: string;
   type: LeaveType;
   startDate: string; // ISO date
   endDate: string; // ISO date
   reason: string;
   status: LeaveStatus;
+}
+
+// Fixed per-org policy for now (not yet admin-configurable) — the Leave
+// tab's "Used / Total" cards. "Used" is never stored: it's the sum of the
+// day-spans of this employee's APPROVED LeaveRequests of that type, so it
+// can't drift from the request history itself.
+export const LEAVE_TYPE_ALLOCATION_DAYS: Record<LeaveType, number> = {
+  annual: 21,
+  sick: 10,
+  compassionate: 5,
+  unpaid: 12,
+};
+
+export type DocumentType = 'contract' | 'legal_agreement' | 'identification' | 'tax_form' | 'other';
+
+export type DocumentStatus = 'requested' | 'uploaded';
+
+// The Employee Profile's Documents tab — HR records/forms attached to one
+// employee. No real file storage yet (see EmployeeFormPage's photo upload
+// comment for the same caveat) — `fileUrl` is a local object URL when the
+// file was just added this session, unset for seeded demo rows.
+// `status: 'requested'` is an admin ask (via the Request Document modal)
+// that's still waiting on the employee. `fileName`/`fileUrl` may already be
+// set on a 'requested' row when HR attached a blank form for the employee
+// to sign and return — `uploadedAt` stays unset until that happens and the
+// row flips to 'uploaded'.
+export interface EmployeeDocument {
+  id: string;
+  organizationId: string;
+  employeeId: string;
+  name: string; // e.g. "Employment Contract"
+  type: DocumentType;
+  status: DocumentStatus;
+  fileName?: string; // e.g. "Signed_Contract_Daniel_Okoro.pdf"
+  fileUrl?: string;
+  requestedAt: string; // ISO date — when the request/upload was created
+  uploadedAt?: string; // ISO date — set once status is 'uploaded'
+}
+
+// The Employee Profile's Onboarding tab — distinct from OnboardingDraft
+// above (that's the org signup wizard); this is a per-employee checklist
+// after they're hired. `documentType`, when set, cross-references an
+// EmployeeDocument.type so the checklist item can show which stored document
+// satisfies it.
+export interface EmployeeOnboardingTask {
+  id: string;
+  organizationId: string;
+  employeeId: string;
+  label: string;
+  dueDate: string; // ISO date
+  completed: boolean;
+  required: boolean;
+  documentType?: DocumentType;
 }
 
 // Dashboard home screen — owner/hr_admin only (see docs/api-contract.md's

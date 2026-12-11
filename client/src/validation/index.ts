@@ -5,3 +5,5 @@ export { detailsSchema, inviteSchema, organisationSchema, teamSchema } from './o
 export type { DetailsFormValues, OrganisationFormValues, TeamFormValues } from './onboardingSchemas';
 export { announcementSchema } from './announcementSchemas';
 export type { AnnouncementFormValues } from './announcementSchemas';
+export { employeeSchema } from './employeeSchemas';
+export type { EmployeeFormValues } from './employeeSchemas';

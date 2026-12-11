@@ -291,3 +291,87 @@ export function IconBan(props: IconProps) {
     </svg>
   );
 }
+
+export function IconHeart(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10 17s-6-3.8-6-8.4C4 6 5.8 4 8 4c1.1 0 2 .6 2 .6S10.9 4 12 4c2.2 0 4 2 4 4.6C16 13.2 10 17 10 17Z" />
+    </svg>
+  );
+}
+
+export function IconSmile(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="10" cy="10" r="7.5" />
+      <circle cx="7.3" cy="8.3" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="12.7" cy="8.3" r="0.9" fill="currentColor" stroke="none" />
+      <path d="M6.5 12c.8 1.3 2 2 3.5 2s2.7-.7 3.5-2" />
+    </svg>
+  );
+}
+
+export function IconDownload(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10 3v10M6.5 9.5 10 13l3.5-3.5" />
+      <path d="M3.5 16h13" />
+    </svg>
+  );
+}
+
+export function IconTrash(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.5 5.5h13" />
+      <path d="M8 5.5V3.8c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7v1.7" />
+      <path d="M5.5 5.5 6.2 16c.05.6.5 1 1.1 1h5.4c.6 0 1.05-.4 1.1-1l.7-10.5" />
+      <path d="M8.3 9v4M11.7 9v4" />
+    </svg>
+  );
+}
+
+export function IconUpload(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10 13V5M6.5 8.5 10 5l3.5 3.5" />
+      <path d="M3.5 16h13" />
+    </svg>
+  );
+}
+
+export function IconCheckCircle(props: IconProps) {
+  return (
+    <svg {...base(props)} fill="currentColor" stroke="none">
+      <circle cx="10" cy="10" r="9" />
+      <path d="M6 10.2 8.7 13 14 7" stroke="white" strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IconPaperclip(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M13.5 7.5 8.3 12.7a2.2 2.2 0 1 0 3.1 3.1l5.4-5.4a3.8 3.8 0 1 0-5.4-5.4L6 10.4a5.3 5.3 0 1 0 7.5 7.5" />
+    </svg>
+  );
+}
+
+export function IconAlertTriangle(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8.6 3.6 2.2 14.8a1.5 1.5 0 0 0 1.3 2.2h13a1.5 1.5 0 0 0 1.3-2.2L11.4 3.6a1.5 1.5 0 0 0-2.8 0Z" />
+      <path d="M10 8.2v3.2" />
+      <path d="M10 14.1h.01" />
+    </svg>
+  );
+}
+
+export function IconMail(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2.5" y="4.5" width="15" height="11" rx="1.8" />
+      <path d="M3 6 10 11l7-5" />
+    </svg>
+  );
+}

@@ -5,10 +5,14 @@ import type {
   Application,
   DashboardStats,
   Department,
+  DocumentType,
   Employee,
+  EmployeeDocument,
+  EmployeeOnboardingTask,
   EmployeeStatus,
   Invite,
   Job,
+  LeaveRequest,
   OnboardingDraft,
   Organization,
   Plan,
@@ -44,6 +48,9 @@ interface MockDb {
   jobs: Job[];
   applications: Application[];
   announcements: Announcement[];
+  employeeDocuments: EmployeeDocument[];
+  leaveRequests: LeaveRequest[];
+  employeeOnboardingTasks: EmployeeOnboardingTask[];
 }
 
 const DB_KEY = 'peopleflow_mock_db';
@@ -208,11 +215,18 @@ function seedEmployees(organizationId: string): Employee[] {
       firstName: 'Daniel',
       lastName: 'Okoro',
       email: 'daniel@example.com',
+      personalEmail: 'daniel.okoro@gmail.com',
+      phone: '+234 803 123 4567',
       departmentId: 'dept_seed_engineering',
+      managerId: 'emp_seed_tunde',
       title: 'Frontend Engineer',
       workArrangement: 'hybrid',
       startDate: '2025-02-12',
       status: 'active',
+      emergencyContactName: 'Ngozi Okoro',
+      emergencyContactPhone: '+234 806 987 6543',
+      emergencyContactRelationship: 'Sister',
+      homeAddress: '14 Adeola Odeku St, Victoria Island, Lagos',
     },
     {
       id: 'emp_seed_amara',
@@ -353,6 +367,142 @@ function seedApplications(organizationId: string): Application[] {
   ];
 }
 
+// Full Employee Profile sub-data (documents/leave/onboarding checklist) is
+// only seeded for the one named demo employee with a real account
+// (emp_seed_daniel) — every other employee's profile tabs legitimately show
+// their empty states, same "named demo records get full data, generated
+// ones don't" split already used for seedEmployees itself.
+function seedEmployeeDocuments(organizationId: string, employeeId: string): EmployeeDocument[] {
+  return [
+    {
+      id: 'doc_seed_contract',
+      organizationId,
+      employeeId,
+      name: 'Employment Contract',
+      fileName: 'Signed_Contract_Daniel_Okoro.pdf',
+      type: 'contract',
+      status: 'uploaded',
+      requestedAt: '2025-02-12',
+      uploadedAt: '2025-02-12',
+    },
+    {
+      id: 'doc_seed_nda',
+      organizationId,
+      employeeId,
+      name: 'NDA',
+      fileName: 'Non_Disclosure_Agreement.pdf',
+      type: 'legal_agreement',
+      status: 'uploaded',
+      requestedAt: '2025-02-12',
+      uploadedAt: '2025-02-12',
+    },
+    {
+      id: 'doc_seed_id',
+      organizationId,
+      employeeId,
+      name: 'ID Verification',
+      fileName: 'International_Passport_Scan.pdf',
+      type: 'identification',
+      status: 'uploaded',
+      requestedAt: '2025-02-13',
+      uploadedAt: '2025-02-13',
+    },
+    {
+      id: 'doc_seed_tax',
+      organizationId,
+      employeeId,
+      name: 'Tax Form W-2',
+      fileName: 'Tax_Form_W2_2025.pdf',
+      type: 'tax_form',
+      status: 'uploaded',
+      requestedAt: '2025-03-02',
+      uploadedAt: '2025-03-02',
+    },
+  ];
+}
+
+function seedLeaveRequests(organizationId: string, employeeId: string): LeaveRequest[] {
+  return [
+    {
+      id: 'leave_seed_1',
+      organizationId,
+      employeeId,
+      type: 'annual',
+      startDate: '2025-12-15',
+      endDate: '2025-12-22',
+      reason: 'Family holiday trip',
+      status: 'approved',
+    },
+    {
+      id: 'leave_seed_2',
+      organizationId,
+      employeeId,
+      type: 'sick',
+      startDate: '2026-02-02',
+      endDate: '2026-02-04',
+      reason: 'Dental surgery appointment',
+      status: 'approved',
+    },
+    {
+      id: 'leave_seed_3',
+      organizationId,
+      employeeId,
+      type: 'compassionate',
+      startDate: '2026-03-10',
+      endDate: '2026-03-15',
+      reason: 'Bereavement in immediate family',
+      status: 'approved',
+    },
+    {
+      id: 'leave_seed_4',
+      organizationId,
+      employeeId,
+      type: 'annual',
+      startDate: '2026-04-28',
+      endDate: '2026-05-05',
+      reason: 'Personal wellness breaks',
+      status: 'pending',
+    },
+    {
+      id: 'leave_seed_5',
+      organizationId,
+      employeeId,
+      type: 'sick',
+      startDate: '2026-06-15',
+      endDate: '2026-06-16',
+      reason: 'Routine general physical wellness check',
+      status: 'rejected',
+    },
+  ];
+}
+
+function seedEmployeeOnboardingTasks(organizationId: string, employeeId: string): EmployeeOnboardingTask[] {
+  const tasks: [string, string, boolean, boolean, DocumentType | undefined][] = [
+    ['Sign employment contract', '2025-02-15', true, false, 'contract'],
+    ['Complete tax forms', '2025-02-15', true, false, 'tax_form'],
+    ['Set up email account', '2025-02-16', true, false, undefined],
+    ['Attend orientation', '2025-02-16', true, false, undefined],
+    ['Complete security training', '2025-02-17', true, false, undefined],
+    ['Submit ID verification', '2025-02-17', true, false, 'identification'],
+    ['Set up direct deposit', '2025-02-18', true, false, undefined],
+    ['Review employee handbook', '2025-02-18', true, false, undefined],
+    ['Meet team lead', '2025-02-20', false, true, undefined],
+    ['Set up workstation', '2025-02-22', false, false, undefined],
+    ['Complete benefits enrollment', '2025-02-25', false, true, undefined],
+    ['First week check-in', '2025-03-01', false, false, undefined],
+  ];
+  return tasks.map(([label, dueDate, completed, required, documentType], i) => ({
+    id: `onboarding_task_seed_${i}`,
+    organizationId,
+    employeeId,
+    label,
+    dueDate,
+    completed,
+    required,
+    documentType,
+  }));
+}
+
 function seedDb(): MockDb {
   const ownerId = 'user_seed_grace';
   const orgId = 'org_seed_tech_studio';
@@ -407,6 +557,9 @@ function seedDb(): MockDb {
     jobs: seedJobs(orgId),
     applications: seedApplications(orgId),
     announcements: [],
+    employeeDocuments: seedEmployeeDocuments(orgId, 'emp_seed_daniel'),
+    leaveRequests: seedLeaveRequests(orgId, 'emp_seed_daniel'),
+    employeeOnboardingTasks: seedEmployeeOnboardingTasks(orgId, 'emp_seed_daniel'),
   };
 }
 
@@ -461,20 +614,42 @@ function readDb(): MockDb {
     database.activityLog = fresh.activityLog;
     changed = true;
   }
-  // A browser with the OLD two-employee seed (from before the Employees
-  // screen existed) has records missing `workArrangement` — that's the
-  // schema-version marker. Replace the whole roster + recomputed departments
-  // wholesale in that case, same as a missing collection; there's no
-  // real user-created employee data to preserve yet (Add Employee doesn't
-  // exist until the next build step), so this can't lose anything.
-  const employeesAreStale = !database.employees || database.employees.some((e) => e.workArrangement === undefined);
-  if (!database.departments || employeesAreStale) {
+  if (!database.departments) {
     database.departments = fresh.departments;
     changed = true;
+  } else {
+    for (const seedDept of fresh.departments) {
+      if (!database.departments.some((d) => d.id === seedDept.id)) {
+        database.departments.push(seedDept);
+        changed = true;
+      }
+    }
   }
-  if (employeesAreStale) {
+  // Employees are now user-editable (the Add/Edit Employee form), so unlike
+  // users/organizations above this can never overwrite an existing record
+  // wholesale — that would silently revert a real edit on the next read.
+  // Missing seed records are added; a seed record that already exists only
+  // gets its individually-missing fields backfilled (e.g. a browser with an
+  // older Daniel Okoro record gains personalEmail/phone/etc. without
+  // touching any field that's already set, edited or not).
+  if (!database.employees) {
     database.employees = fresh.employees;
     changed = true;
+  } else {
+    for (const seedEmp of fresh.employees) {
+      const existing = database.employees.find((e) => e.id === seedEmp.id);
+      if (!existing) {
+        database.employees.push(seedEmp);
+        changed = true;
+        continue;
+      }
+      for (const key of Object.keys(seedEmp) as (keyof Employee)[]) {
+        if (existing[key] === undefined && seedEmp[key] !== undefined) {
+          (existing as unknown as Record<string, unknown>)[key] = seedEmp[key];
+          changed = true;
+        }
+      }
+    }
   }
   if (!database.jobs) {
     database.jobs = fresh.jobs;
@@ -486,6 +661,32 @@ function readDb(): MockDb {
   }
   if (!database.announcements) {
     database.announcements = fresh.announcements;
+    changed = true;
+  }
+  if (!database.employeeDocuments) {
+    database.employeeDocuments = fresh.employeeDocuments;
+    changed = true;
+  } else {
+    // Documents stored before `status`/`requestedAt` existed are from direct
+    // uploads, so they're all 'uploaded' — backfill rather than overwrite,
+    // same reasoning as employees above (this collection is user-editable).
+    for (const doc of database.employeeDocuments as (EmployeeDocument & { status?: string })[]) {
+      if (!doc.status) {
+        doc.status = 'uploaded';
+        changed = true;
+      }
+      if (!doc.requestedAt) {
+        doc.requestedAt = doc.uploadedAt ?? new Date().toISOString();
+        changed = true;
+      }
+    }
+  }
+  if (!database.leaveRequests) {
+    database.leaveRequests = fresh.leaveRequests;
+    changed = true;
+  }
+  if (!database.employeeOnboardingTasks) {
+    database.employeeOnboardingTasks = fresh.employeeOnboardingTasks;
     changed = true;
   }
 
@@ -614,10 +815,98 @@ export const db = {
     return db.getRecentActivity(organizationId);
   },
   getDepartments(organizationId: string): Department[] {
-    return readDb().departments.filter((dept) => dept.organizationId === organizationId);
+    const database = readDb();
+    const employees = database.employees.filter((e) => e.organizationId === organizationId);
+    // memberCount is computed live (not stored) so it never drifts out of
+    // sync once employees can actually be added/moved/deactivated — same
+    // formula seedDepartments used once, just re-run on every read.
+    return database.departments
+      .filter((dept) => dept.organizationId === organizationId)
+      .map((dept) => ({ ...dept, memberCount: employees.filter((e) => e.departmentId === dept.id).length }));
   },
   getEmployees(organizationId: string): Employee[] {
     return readDb().employees.filter((employee) => employee.organizationId === organizationId);
+  },
+  getEmployeeById(organizationId: string, id: string): Employee | undefined {
+    return readDb().employees.find((e) => e.organizationId === organizationId && e.id === id);
+  },
+  updateEmployee(id: string, patch: Partial<Employee>): Employee | undefined {
+    const database = readDb();
+    const employee = database.employees.find((e) => e.id === id);
+    if (!employee) return undefined;
+    Object.assign(employee, patch);
+    writeDb(database);
+    return employee;
+  },
+  getEmployeeDocuments(employeeId: string): EmployeeDocument[] {
+    return readDb().employeeDocuments.filter((d) => d.employeeId === employeeId);
+  },
+  createEmployeeDocument(input: Omit<EmployeeDocument, 'id' | 'status' | 'requestedAt' | 'uploadedAt'>): EmployeeDocument {
+    const database = readDb();
+    const now = new Date().toISOString();
+    const document: EmployeeDocument = { id: genId('doc'), status: 'uploaded', requestedAt: now, uploadedAt: now, ...input };
+    database.employeeDocuments.push(document);
+    writeDb(database);
+    return document;
+  },
+  // Creates one 'requested' (no file yet) row per item, from the Documents
+  // tab's Request Document modal.
+  requestEmployeeDocuments(
+    organizationId: string,
+    employeeId: string,
+    items: { type: DocumentType; name: string; fileName?: string; fileUrl?: string }[]
+  ): EmployeeDocument[] {
+    const database = readDb();
+    const now = new Date().toISOString();
+    const created = items.map(
+      (item): EmployeeDocument => ({
+        id: genId('doc'),
+        organizationId,
+        employeeId,
+        name: item.name,
+        type: item.type,
+        status: 'requested',
+        requestedAt: now,
+        fileName: item.fileName,
+        fileUrl: item.fileUrl,
+      })
+    );
+    database.employeeDocuments.push(...created);
+    writeDb(database);
+    return created;
+  },
+  // Attaches the employee's returned/signed file to an existing 'requested'
+  // row and flips it to 'uploaded', instead of leaving it pending forever or
+  // making the admin delete it and start a fresh 'other'-typed row.
+  fulfillEmployeeDocument(documentId: string, fileName: string, fileUrl: string): EmployeeDocument | undefined {
+    const database = readDb();
+    const document = database.employeeDocuments.find((d) => d.id === documentId);
+    if (!document) return undefined;
+    document.status = 'uploaded';
+    document.fileName = fileName;
+    document.fileUrl = fileUrl;
+    document.uploadedAt = new Date().toISOString();
+    writeDb(database);
+    return document;
+  },
+  deleteEmployeeDocument(documentId: string) {
+    const database = readDb();
+    database.employeeDocuments = database.employeeDocuments.filter((d) => d.id !== documentId);
+    writeDb(database);
+  },
+  getLeaveRequests(employeeId: string): LeaveRequest[] {
+    return readDb().leaveRequests.filter((r) => r.employeeId === employeeId);
+  },
+  getEmployeeOnboardingTasks(employeeId: string): EmployeeOnboardingTask[] {
+    return readDb().employeeOnboardingTasks.filter((t) => t.employeeId === employeeId);
+  },
+  setOnboardingTaskCompleted(taskId: string, completed: boolean): EmployeeOnboardingTask | undefined {
+    const database = readDb();
+    const task = database.employeeOnboardingTasks.find((t) => t.id === taskId);
+    if (!task) return undefined;
+    task.completed = completed;
+    writeDb(database);
+    return task;
   },
   // Paginated/filterable roster for the Employees screen — separate from
   // getEmployees above (kept as-is for the global search dropdown's "all of
@@ -695,6 +984,82 @@ export const db = {
   recordInvites(_invites: Invite[]) {
     // Mock: invites aren't modeled as their own collection yet — no-op for now,
     // kept so the service layer's shape won't need to change when they are.
+  },
+  createEmployee(
+    input: Omit<Employee, 'id'>,
+    actorName: string
+  ): { employee: Employee; activityEntry: ActivityLogEntry } {
+    const database = readDb();
+    const employee: Employee = { id: genId('employee'), ...input };
+    const createdAt = new Date().toISOString();
+    const activityEntry: ActivityLogEntry = {
+      id: genId('activity'),
+      organizationId: input.organizationId,
+      category: 'employees',
+      title: `${employee.firstName} ${employee.lastName} was added as an employee`,
+      detail: employee.title,
+      actorName,
+      statusTag: 'created',
+      read: false,
+      createdAt,
+    };
+    database.employees.push(employee);
+    database.activityLog.push(activityEntry);
+    // Keep the dashboard's aggregate in sync — it's a seeded counter, not
+    // derived from `employees.length`, so nothing updates it automatically.
+    const stats = database.dashboardStats[input.organizationId];
+    if (stats) {
+      stats.totalEmployees += 1;
+      stats.newEmployeesThisMonth += 1;
+      if (employee.status === 'active') stats.activeEmployees += 1;
+    }
+    writeDb(database);
+    return { employee, activityEntry };
+  },
+  deactivateEmployee(id: string, actorName: string): { employee: Employee; activityEntry: ActivityLogEntry } | undefined {
+    const database = readDb();
+    const employee = database.employees.find((e) => e.id === id);
+    if (!employee) return undefined;
+    const wasActive = employee.status === 'active';
+    employee.status = 'exited';
+    const activityEntry: ActivityLogEntry = {
+      id: genId('activity'),
+      organizationId: employee.organizationId,
+      category: 'employees',
+      title: `${employee.firstName} ${employee.lastName} was deactivated`,
+      detail: employee.title,
+      actorName,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    database.activityLog.push(activityEntry);
+    // totalEmployees is unaffected — the record is retained, just excluded
+    // from active lists (see activeEmployees here and getEmployees' default
+    // status filter, if any).
+    const stats = database.dashboardStats[employee.organizationId];
+    if (stats && wasActive) stats.activeEmployees -= 1;
+    writeDb(database);
+    return { employee, activityEntry };
+  },
+  sendEmployeeInvite(id: string, actorName: string): { activityEntry: ActivityLogEntry } | undefined {
+    const database = readDb();
+    const employee = database.employees.find((e) => e.id === id);
+    if (!employee) return undefined;
+    const activityEntry: ActivityLogEntry = {
+      id: genId('activity'),
+      organizationId: employee.organizationId,
+      category: 'employees',
+      title: `Invitation sent to ${employee.firstName} ${employee.lastName}`,
+      detail: employee.email,
+      actorName,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    database.activityLog.push(activityEntry);
+    // Mock: no real notification/email yet — see api-contract.md. Status
+    // stays 'invited'; this just records the resend as an activity entry.
+    writeDb(database);
+    return { activityEntry };
   },
   toPublicUser(user: StoredUser): User {
     const { password: _password, ...publicUser } = user;

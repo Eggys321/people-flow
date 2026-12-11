@@ -12,6 +12,8 @@ import { PlanStep } from '@/pages/onboarding/PlanStep';
 import { TeamStep } from '@/pages/onboarding/TeamStep';
 
 import { DashboardEntry } from '@/pages/dashboard/DashboardEntry';
+import { EmployeeFormEntry } from '@/pages/employees/EmployeeFormEntry';
+import { EmployeeProfileEntry } from '@/pages/employees/EmployeeProfileEntry';
 import { EmployeesEntry } from '@/pages/employees/EmployeesEntry';
 import { ErrorPage } from '@/pages/ErrorPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -84,6 +86,30 @@ export const router = createBrowserRouter([
         element: (
           <RequireCompletedOnboarding>
             <EmployeesEntry />
+          </RequireCompletedOnboarding>
+        ),
+      },
+      {
+        path: '/employees/new',
+        element: (
+          <RequireCompletedOnboarding>
+            <EmployeeFormEntry />
+          </RequireCompletedOnboarding>
+        ),
+      },
+      {
+        path: '/employees/:id/edit',
+        element: (
+          <RequireCompletedOnboarding>
+            <EmployeeFormEntry />
+          </RequireCompletedOnboarding>
+        ),
+      },
+      {
+        path: '/employees/:id',
+        element: (
+          <RequireCompletedOnboarding>
+            <EmployeeProfileEntry />
           </RequireCompletedOnboarding>
         ),
       },

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'danger';
   fullWidth?: boolean;
   loading?: boolean;
 }
@@ -20,6 +20,7 @@ export function Button({
   const variants = {
     primary: 'bg-primary text-primary-text-on hover:opacity-90',
     secondary: 'border border-border text-text-muted hover:bg-surface-tint',
+    danger: 'bg-red-500 text-white hover:opacity-90',
   };
   return (
     <button
